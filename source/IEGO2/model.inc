@@ -104,8 +104,15 @@ static bool removeAt(int slot){
     word id=read32(p),spirit=read32(p+60);
     word keys[4];
     for(int j=0;j<4;j++)keys[j]=read32(p+gearOff[j]);
-    memmove(data+p,data+p+STEP,(FIRST+STEP*players)-(p+STEP));
-    memset(data+FIRST+STEP*(players-1),0,STEP);
+    // A sparse roster may contain unrelated records in the gaps.
+    bool dense=true;
+    for(int i=0;i<players;i++)if(row[i]>=FIRST+STEP*players)dense=false;
+    if(dense){
+        memmove(data+p,data+p+STEP,(FIRST+STEP*players)-(p+STEP));
+        memset(data+FIRST+STEP*(players-1),0,STEP);
+    }else{
+        memset(data+p,0,STEP);
+    }
     memmove(data+ORDER+slot*4,data+ORDER+(slot+1)*4,(players-slot-1)*4);
     set32(ORDER+(players-1)*4,0);
     for(int i=0;i<160;i++)if(read32(0x1c9b8+4*i)==id)set32(0x1c9b8+4*i,0);
@@ -125,23 +132,26 @@ static bool reservedKey(word key){
     }
     return false;
 }
-static bool canAppend(int n){
-    if(n<=0||n>=336||read32(ORDER+4*n))return false;
-    // A retired record can survive outside the active roster (issue 001).
-    // Only reclaim the next record, never an index still used by a team or Mixi Max.
-    word key=read32(FIRST+STEP*n);
-    if(!key)return true;
-    for(int i=0;i<336;i++)if(read32(ORDER+4*i)==key)return false;
-    for(int i=0;i<160;i++)if(read32(0x1c9b8+4*i)==key)return false;
-    for(int i=0;i<n;i++)if(read32(FIRST+STEP*i+20)==key)return false;
-    return true;
+static int appendSlot(int n){
+    if(n<=0||n>=336||read32(ORDER+4*n)!=0)return -1;
+    for(int slot=0;slot<336;slot++){
+        int pos=FIRST+STEP*slot;
+        word key=read32(pos);
+        if(key==0)return pos;
+        // Issue 001: unused records can retain an ID. Protect all live references.
+        if(findMember(key)>=0)continue;
+        bool used=false;
+        for(int i=0;i<160;i++)if(read32(0x1c9b8+4*i)==key)used=true;
+        for(int i=0;i<n;i++)if(read32(row[i]+20)==key)used=true;
+        if(!used)return pos;
+    }
+    return -1;
 }
 static bool recruit(int id){
     if(id<0||id>=LEN(names)||players>=336)return false;
-    if(!canAppend(players))return false;
+    int a=appendSlot(players);if(a<0)return false;
     word key=read32(ORDER+4*(players-1));
     do {key+=0x10001u;}while(reservedKey(key));
-    int a=FIRST+STEP*players;
     memset(data+a,0,STEP);set32(a,key);set32(a+4,names[id].id);
     set16(a+16,defs[id].freePoints);setlevel(a,1);
     for(int j=0;j<6;j++){

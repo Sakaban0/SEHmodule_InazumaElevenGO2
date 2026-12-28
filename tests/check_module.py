@@ -18,7 +18,10 @@ compiler=os.environ.get("CSC",r"C:\Program Files\Microsoft Visual Studio\18\Comm
 with tempfile.TemporaryDirectory(dir=root/"tests") as folder:
     p=Path(folder)
     env=dict(os.environ,TEMP=folder,TMP=folder)
-    with zipfile.ZipFile(root/"dist/IEGO2.zip") as z:
+    if len(sys.argv)>2:
+        for name in ("game","head"):
+            (p/("fixture."+name)).write_bytes((Path(sys.argv[2])/(name+".ie")).read_bytes())
+    with zipfile.ZipFile(sys.argv[1] if len(sys.argv)>1 else root/"dist/IEGO2.zip") as z:
         z.extractall(p/"3ds/SaveEditHub/modules")
     image=module_build.compile_editor("sdk/example.c",p)
     example=module_build.bundle(image,0,("テスト","確認"),("Test","Example"),"-")

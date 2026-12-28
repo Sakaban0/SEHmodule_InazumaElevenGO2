@@ -112,17 +112,41 @@ static void setBackup(bool enabled){
     }
     autoBackup=enabled;
 }
+static void reportLiveSave(void){
+    char detail[100];
+    const char *reason;
+    switch(decodeError){
+    case 1:reason="チェックサム不一致";break;
+    case 2:reason="セーブ形式が異なります";break;
+    case 3:reason="所属順に空きがあります";break;
+    case 4:reason="所属順のIDが重複";break;
+    case 5:reason="選手IDが重複";break;
+    case 6:reason="所属順と選手IDが不一致";break;
+    case 7:reason="選手情報が未登録";break;
+    case 8:reason="レベルが範囲外";break;
+    default:reason="所属選手がいません";break;
+    }
+    snprintf(detail,sizeof detail,"decode D%02d slot=%d %s",decodeError,decodeSlot,reason);
+    logProblem(detail,0);
+    soundCue(SE_ERROR);
+    if(decodeSlot)snprintf(detail,sizeof detail,"D%02d  枠%d  %s",decodeError,decodeSlot,reason);
+    else snprintf(detail,sizeof detail,"D%02d  %s",decodeError,reason);
+    prompt(OK,0,decodeError==9?"選手加入後にセーブしてください":"セーブを編集できません",detail);
+}
 static void startLive(bool onlyBackup){
     int steps=onlyBackup||!autoBackup?3:4;
     progress("読み込み中","game.ie / head.ie",1,steps,false);
     FS_Archive a;
-    if(!openLive(&a)){char err[60];if(fsError)snprintf(err,sizeof err,"FS %08lX",(unsigned long)fsError);else strcpy(err,gameText("ソフトが見つかりません"));prompt(OK,0,"セーブ領域を開けません",err);return;}
+    if(!openLive(&a)){char err[60];if(fsError)snprintf(err,sizeof err,"FS %08lX",(unsigned long)fsError);else strcpy(err,gameText("ソフトが見つかりません"));prompt(OK,0,(word)fsError==0xC8A04555u?"ゲームでセーブを作成してください":"セーブ領域を開けません",err);return;}
     bool ok=livePair(a,baseline,oldHead);
     FSUSER_CloseArchive(a);
     if(!ok){msg("game.ie / head.ie 読込失敗");return;}
     progress("読み込み中","データの確認",2,steps,false);
-    memcpy(data,baseline,sizeof data);players=decode();
-    if(!players){msg("対応するセーブではありません");return;}
+    // Manual backup preserves the original pair even when editing is unsupported.
+    if(!onlyBackup){
+        memcpy(data,baseline,sizeof data);players=decode();
+        if(!players){reportLiveSave();return;}
+    }
     if(onlyBackup||autoBackup){
         progress("読み込み中","バックアップの作成",3,steps,false);
         if(!snapshot()){msg("バックアップ失敗。処理中止");return;}

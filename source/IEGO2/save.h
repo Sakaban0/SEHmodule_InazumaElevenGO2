@@ -43,32 +43,52 @@ static void transform() {
         data[i]^=table[(k*(word)(i+1))&255u];
     }
 }
-static int decode() {
-    if(read32(149200)!=checksum()) return 0;
-    transform();
-    if(read32(0)!=0xfffeu || read32(4)!=0x0246c4f1u) return 0;
-    int count=0;
-    for(int i=0;i<336;i++){
-        word key=read32(0x1c438+i*4);
-        if(key==0) continue;
-        if(count!=i) return 0;
-        for(int j=0;j<i;j++) if(read32(0x1c438+j*4)==key) return 0;
-        count++;
-    }
-    for(int i=0;i<count;i++){
-        int pos=0x5acc+i*260;
-        word key=read32(pos);
-        int found=0;
-        for(int j=0;j<count;j++) if(read32(0x1c438+j*4)==key) found++;
-        for(int j=0;j<i;j++) if(read32(0x5acc+j*260)==key) return 0;
-        if(found!=1 || read32(pos+4)==0 || data[pos+18]<1 || data[pos+18]>99) return 0;
-    }
-    return count;
+static int decodeError,decodeSlot;
+static int rejectSave(int reason,int slot){
+    decodeError=reason;
+    decodeSlot=slot;
+    return 0;
 }
 static int record(int slot) {
     word id=read32(0x1c438+slot*4);
     for(int i=0;i<336;i++) if(read32(0x5acc+i*260)==id) return 0x5acc+i*260;
     return -1;
+}
+static int decode() {
+    decodeError=0;
+    decodeSlot=0;
+    if(read32(149200)!=checksum()) return rejectSave(1,0);
+    transform();
+    if(read32(0)!=0xfffeu || read32(4)!=0x0246c4f1u) return rejectSave(2,0);
+    int count=0;
+    for(int i=0;i<336;i++){
+        word key=read32(0x1c438+i*4);
+        if(key==0) continue;
+        if(count!=i) return rejectSave(3,i+1);
+        for(int j=0;j<i;j++) if(read32(0x1c438+j*4)==key) return rejectSave(4,i+1);
+        count++;
+    }
+    // ORDER is dense, but the records it references can be anywhere in the pool.
+    // Only active keys participate in validation. Never compact on load.
+    int matched=0;
+    for(int i=0;i<336;i++){
+        int pos=0x5acc+i*260;
+        word key=read32(pos);
+        if(key==0) continue;
+        int j=0;
+        while(j<count && read32(0x1c438+j*4)!=key) j++;
+        if(j==count) continue;
+        for(int k=0;k<i;k++) if(read32(0x5acc+k*260)==key) return rejectSave(5,i+1);
+        if(read32(pos+4)==0) return rejectSave(7,i+1);
+        if(data[pos+18]<1 || data[pos+18]>99) return rejectSave(8,i+1);
+        matched++;
+    }
+    if(matched!=count){
+        for(int i=0;i<count;i++) if(record(i)<0) return rejectSave(6,i+1);
+        return rejectSave(6,0);
+    }
+    if(count==0) return rejectSave(9,0);
+    return count;
 }
 static void toggle(int pos) { data[pos+34]^=0x40; }
 static void setlevel(int pos,int level) {

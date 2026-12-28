@@ -494,7 +494,32 @@ static void openEditor(void){
         C3D_TexFlush(&banner);
     }
 }
+// Only a fresh horizontal press in an allocation row can start auto-repeat.
+static u32 allocationNav(u32 k,u32 nav){
+    static u32 active;
+    static int delay;
+    const u32 horizontal=KEY_DRIGHT|KEY_DLEFT;
+    u32 held=moduleKeysHeld&horizontal;
+    if((V.page!=STATS&&V.page!=DESIGN)||dialog||V.btn>=0||swapFrom>=0){
+        active=0;
+        return nav;
+    }
+    if(!held){active=0;return nav;}
+    nav&=~horizontal;
+    if(held==horizontal||((moduleKeysHeld|k|nav)&(KEY_UP|KEY_DOWN|KEY_L|KEY_R|KEY_A|KEY_B|KEY_TOUCH|KEY_START|KEY_CPAD_LEFT|KEY_CPAD_RIGHT))){
+        active=0;
+        return nav;
+    }
+    if(k&held){
+        active=held;delay=18;
+        return nav|held;
+    }
+    if(active!=held||--delay>0)return nav;
+    delay=2;
+    return nav|held;
+}
 static bool update(u32 k,u32 nav){
+    nav=allocationNav(k,nav);
     int prevSel=V.sel,prevBtn=V.btn,prevChoice=choice,prevDialog=dialog;
     int dx=!!(nav&KEY_RIGHT)-!!(nav&KEY_LEFT),dy=!!(nav&KEY_DOWN)-!!(nav&KEY_UP);
     int n=(V.page==BAG||V.page==FAVLIST)?4:V.page==INFO||V.page==DETAIL?3:V.page==TACTICS?2:0;
@@ -555,7 +580,13 @@ static bool update(u32 k,u32 nav){
         if(V.btn>=0)moveButton(dx,dy);
         else if(dy)moveRow(dy);
         else if(V.page==DESIGN){int v=draft.v[V.sel]+dx;if(v>=-999&&v<=999)draftValue(V.sel,v);}
-        else if(V.page==STATS)action(dx>0?PLUSONE:MINUSONE,0);
+        else if(V.page==STATS){
+            if(moduleKeysHeld&~k&(KEY_DRIGHT|KEY_DLEFT)){
+                // Stop silently at the limit, without repeating the confirm sound.
+                int p=row[selected];
+                allocatePoints(p,V.sel,points(p,V.sel)+dx);
+            }else action(dx>0?PLUSONE:MINUSONE,0);
+        }
         else if(paged&&V.page==ROSTER&&topCount){
             int next=V.sel+dx*8;
             if(next>=V.first&&next<small(V.first+16,topCount))V.sel=next;

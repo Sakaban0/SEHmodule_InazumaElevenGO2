@@ -6,7 +6,7 @@ src=base/'source/IEGO2'
 model=(src/'model.inc').read_text('utf8')
 def function(name):
     return re.search(r'^static \w+ '+name+r'\([^\n]+(?:\n(?!static)[\s\S]*?^})?',model,re.M)[0]
-code='\n'.join(function(n) for n in ('set32','members','findMember','itemType','itemAddr','findItem','worn','syncGear','swapMember','freeTeam','linked','releaseSpirit','removeAt'))
+code='\n'.join(function(n) for n in ('set32','members','findMember','itemType','itemAddr','findItem','worn','syncGear','swapMember','freeTeam','linked','releaseSpirit','removeAt','appendSlot'))
 # Only adapt C syntax, library calls and type conversions. The offsets and logic
 # must come from the actual editor, including moves of unmodelled record tails.
 for key,value in re.findall(r'#define (FIRST|STEP|ORDER) (\w+)',model):

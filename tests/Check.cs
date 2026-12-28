@@ -25,7 +25,26 @@ for(int i=0;i<roster.Count;i++){
 encode();
 Test(data.SequenceEqual(original),"unchanged");
 data[0]^=1;
-Test(decode()==0,"corruption rejection");
+Test(decode()==0 && decodeError==1,"corruption rejection");
+if(roster.Count>=2){
+ for(int reason=2;reason<=9;reason++){
+  data=(byte[])original.Clone();
+  Test(decode()==roster.Count && decodeError==0,"reset diagnosis");
+  switch(reason){
+   case 2:data[0]^=1;break;
+   case 3:Array.Clear(data,0x1c438,4);break;
+   case 4:Array.Copy(data,0x1c438,data,0x1c438+4,4);break;
+   case 5:Array.Copy(data,0x5acc,data,0x5acc+260,4);break;
+   case 6:Array.Clear(data,record(0),4);break;
+   case 7:Array.Clear(data,0x5acc+4,4);break;
+   case 8:data[0x5acc+18]=0;break;
+   case 9:Array.Clear(data,0x1c438,336*4);break;
+  }
+  encode();
+  Test(decode()==0 && decodeError==reason,"diagnosis "+reason);
+  Test(decodeSlot==(reason==2||reason==9?0:reason<=5?2:1),"diagnosis slot");
+ }
+}
 data=(byte[])original.Clone();
 decode();
 int w=roster.FindIndex(x=>x.ID==0x99559230u);

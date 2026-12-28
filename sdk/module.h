@@ -91,6 +91,7 @@ static inline int moduleGet(FILE *f){u8 c;return call(VM_READ,f,&c,1)?c:EOF;}
 #define strcmp(a,b) ((int)call(STRING_COMPARE,a,b,0))
 #define strlen(a) ((size_t)call(VM_LENGTH,a,0,0))
 #define FSUSER_CloseArchive(a) call(SAVE_CLOSE,a,0,0)
+static u32 moduleKeysHeld __attribute__((unused));
 #define bindEditor(load,unload,open,update,draw) \
- __attribute__((section(".entry"))) int dispatch(int event,u32 down,u32 nav){ \
- switch(event){case 0:return load();case 1:open();break;case 2:return update(down,nav);case 3:draw();break;case 4:unload();break;}return 0;}
+ __attribute__((section(".entry"))) int dispatch(int event,u32 down,u32 nav,u32 held){ \
+ switch(event){case 0:return load();case 1:open();break;case 2:moduleKeysHeld=held;return update(down,nav);case 3:draw();break;case 4:unload();break;}return 0;}

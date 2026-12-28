@@ -4,7 +4,7 @@
 #define bindEditor(load,unload,open,update,draw)
 #include "../source/IEGO2/editor.c"
 
-__attribute__((section(".entry"))) int dispatch(int event,u32 down,u32 nav){
+__attribute__((section(".entry"))) int dispatch(int event,u32 down,u32 nav,u32 held){
     switch(event){
     case 0:return loadModule();
     case 1:
@@ -15,7 +15,8 @@ __attribute__((section(".entry"))) int dispatch(int event,u32 down,u32 nav){
         set16(FIRST+46,50);
         V=(View){.page=STATS,.btn=-1,.sel=2};
         break;
-    case 2:return update(down,nav);
+    case 2:moduleKeysHeld=held;return update(down,nav);
+    case 25:return points(row[selected],V.sel);
     case 3:draw();break;
     case 4:unloadModule();break;
     case 15:
@@ -23,6 +24,21 @@ __attribute__((section(".entry"))) int dispatch(int event,u32 down,u32 nav){
         memcpy(&stageBook,&book,sizeof book);
         for(int i=0;i<5;i++)if(!storeBook())return 2;
         return !loadBook()||book.generation!=6;
+    case 24:{ // Issue 004: exercise the supplied pair only through mock archive I/O.
+        direct=false;autoBackup=false;startLive(false);
+        if(!direct||players!=30||row[29]!=FIRST+148*STEP)return 1;
+        byte last[STEP];memcpy(last,data+row[29],STEP);
+        encode();
+        if(memcmp(data,baseline,sizeof data)||decode()!=30)return 2;
+        if(!recruit(0)||players!=31||row[30]==row[29])return 3;
+        if(memcmp(last,data+row[29],STEP))return 4;
+        encode();if(decode()!=31||record(29)!=row[29])return 5;
+        if(!removeAt(29)||players!=30)return 6;
+        setlevel(row[0],42);
+        encode();if(decode()!=30||data[record(0)+18]!=42)return 7;
+        for(int i=0;i<players;i++)if(record(i)!=row[i])return 8;
+        return 0;
+    }
     case 23:startLive(false);return 0;
     case 22:{
         memcpy(verify,data,sizeof data);

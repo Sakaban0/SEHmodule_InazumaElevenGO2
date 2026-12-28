@@ -7,6 +7,7 @@ class Run {
  static uint imageEnd;
  static bool fault;
  static long instructions;
+ static uint moduleHeld;
  //CORE
  static Stream[] files=new Stream[12];
  static string read(uint a){return Encoding.UTF8.GetString(ram,(int)a,Array.IndexOf<byte>(ram,0,(int)a)-(int)a);}
@@ -35,6 +36,7 @@ class Run {
     case SAVE_WRITE:Buffer.BlockCopy(ram,(int)b,archive,0,(int)c);break;
     case SAVE_READ:
       if(read(a)=="/game.ie")Buffer.BlockCopy(archive,0,ram,(int)b,(int)c);
+      else if(File.Exists("fixture.head"))Buffer.BlockCopy(File.ReadAllBytes("fixture.head"),0,ram,(int)b,(int)c);
       else Array.Clear(ram,(int)b,(int)c);
       break;
     case VM_WRITE:files[a].Write(ram,(int)b,(int)c);return c;
@@ -118,6 +120,19 @@ class Run {
    imageEnd=4096+(uint)image.Length;
    if(execute(0,0,0)!=0)throw new Exception("training setup");
    execute(1,0,0);
+   foreach(uint dir in new uint[]{16,32}){
+     moduleHeld=dir;
+     execute(2,dir,dir);
+     for(int i=1;i<=24;i++){
+       execute(2,0,i==24?dir:0);
+       int delta=i<18?1:2+(i-18)/2;
+       if(execute(25,0,0)!=(dir==16?delta:5-delta))throw new Exception("hold "+dir+" frame "+i);
+     }
+     moduleHeld=0;
+     for(int i=0;i<20;i++)execute(2,0,0);
+     if(execute(25,0,0)!=(dir==16?5:0))throw new Exception("release");
+   }
+   Console.WriteLine("PASS hold and release");
    uint test=execute(13,0,0);
    if(test!=0||fault)throw new Exception("presets "+test);
    if(Directory.GetFiles(".","slot-*.bin").Length!=2)throw new Exception("storage slots");
@@ -261,8 +276,14 @@ class Run {
    execute(23,0,0);execute(23,0,0);
    string log=Encoding.UTF8.GetString(((MemoryStream)files[10]).ToArray());
    if(log.Split(new[]{"rc=C8804478 SAVE_OPEN"},StringSplitOptions.None).Length!=3||
-      !log.Contains("IEGO2 v0.1.1"))throw new Exception("direct error log "+log);
+      !log.Contains("IEGO2 v0.2.0"))throw new Exception("direct error log "+log);
    failOpen=false;
+   if(File.Exists("fixture.game")){
+     archive=File.ReadAllBytes("fixture.game");
+     uint result=execute(24,0,0);
+     if(result!=0)throw new Exception("sparse roster step "+result);
+     Console.WriteLine("PASS issue 004 direct load, recruit, dismiss, save roundtrip");
+   }
    archiveTest=false;
    screenText="";
    execute(4,0,0);
