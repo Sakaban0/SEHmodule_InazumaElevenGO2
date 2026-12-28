@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 rom=root.parent/'開発/RomFS'
 sys.path.insert(0,str(rom))
 from gds_mod import Archive
-src=root/'source/neppuu'
+src=root/'source/IEGO2'
 data=Archive(rom/'ie5_a.fa').files['skill_config_0.01.cfg.bin.nat']
 keys={int(k,16) for k in re.findall(r'^move\.([0-9A-F]{8})=',(src/'lang/ja.ini').read_text('utf8'),re.M)}
 n=struct.unpack_from('<I',data)[0]

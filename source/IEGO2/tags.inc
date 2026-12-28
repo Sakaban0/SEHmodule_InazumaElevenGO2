@@ -7,7 +7,7 @@ static C3D_Tex tags;
 static bool tagsReady;
 static void openTags(void){
     if(!C3D_TexInit(&tags,256,64,GPU_RGBA4))return;
-    if(!readFile("sdmc:/3ds/SaveEditHub/modules/neppuu","tags.bin",tags.data,32768)){
+    if(!readFile("sdmc:/3ds/SaveEditHub/modules/IEGO2","tags.bin",tags.data,32768)){
         C3D_TexDelete(&tags);
         return;
     }

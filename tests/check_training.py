@@ -1,7 +1,7 @@
 """Compile-time regression checks using the 3DS allocation routine."""
 from pathlib import Path
 import subprocess,sys
-model=(Path(__file__).resolve().parents[1]/"source/neppuu/training.inc").read_text("utf8")
+model=(Path(__file__).resolve().parents[1]/"source/IEGO2/training.inc").read_text("utf8")
 code=model[model.index("static int points("):].replace("static int ","constexpr int ").replace("static bool ","constexpr bool ")
 code=code.replace("static void ","constexpr void ").replace("short v[8];","short v[8]={};")
 source="""

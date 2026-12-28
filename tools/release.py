@@ -16,19 +16,19 @@ def release(src, out, info, download, notes):
             raise ValueError("Expected one module")
         key=Path(entries[0]).stem
         if not re.fullmatch('[a-zA-Z0-9_-]{1,63}',key): raise ValueError(key)
-        prefix=f'3ds/SaveEditHub/modules/{key}/'
+        prefix=f'{key}/'
         header=z.read(prefix+key+'.seh')
         version=header[476:492].split(b'\0')[0].decode()
         if not re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,4}){2}',version): raise ValueError(version)
         target=out/(key+'.zip')
         if target.resolve()==src.resolve(): raise ValueError("Separate release folder required")
-        with zipfile.ZipFile(target,'w',zipfile.ZIP_STORED) as dest:
-            for p in z.namelist():
-                if not p.startswith(prefix): raise ValueError(p)
-                if p!=prefix+'update.url': dest.writestr(p,z.read(p))
-            dest.writestr(prefix+'update.url',info+'\n')
-    data=target.read_bytes()
+        for f in z.infolist():
+            if not f.filename.startswith(prefix) or f.compress_type!=zipfile.ZIP_STORED:
+                raise ValueError(f.filename)
+        if z.testzip() is not None: raise ValueError("Corrupt ZIP")
+    data=src.read_bytes()
     if len(data)>16*1024**2: raise ValueError("Package exceeds 16 MiB")
+    target.write_bytes(data)
     manifest=dict(id=key,version=version,updated=header[492:508].split(b'\0')[0].decode(),
                   url=download,size=len(data),crc32=f'{zlib.crc32(data):08x}',notes=notes)
     (out/'module.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),'utf8')
@@ -42,7 +42,7 @@ if __name__=='__main__':
     ap.add_argument('--notes',default='')
     ap.add_argument('--version',default=None,help='Require this version in the compiled module')
     dist=Path(__file__).resolve().parents[1]/'dist'
-    ap.add_argument('--source',type=Path,default=dist/'SaveEditHub-Neppuu.zip')
+    ap.add_argument('--source',type=Path,default=dist/'IEGO2.zip')
     args=ap.parse_args()
     if args.version:
         with zipfile.ZipFile(args.source) as z:

@@ -1,7 +1,7 @@
 """Compile the actual slot predicate against synthetic save layouts. No game files."""
 from pathlib import Path
 import re, subprocess, sys
-model=(Path(__file__).resolve().parents[1]/"source/neppuu/model.inc").read_text("utf8")
+model=(Path(__file__).resolve().parents[1]/"source/IEGO2/model.inc").read_text("utf8")
 defs="\n".join(re.findall(r"^#define (?:ORDER|FIRST|STEP) .*",model,re.M))
 check=re.search(r"static bool canAppend.*?^}",model,re.M|re.S)[0].replace("static bool","constexpr bool")
 src=defs+"""

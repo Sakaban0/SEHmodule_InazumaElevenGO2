@@ -45,13 +45,13 @@ class Run {
     case DIR_OPEN:
       if(archiveTest){entries=new[]{"game.ie","head.ie"};next=0;return 1;}
       entries=read(a)=="sdmc:/3ds/SaveEditHub/modules" ?
-          new[]{"neppuu.seh","example.seh","neppuu","example","invalid.seh"} : new string[0];
+          new[]{"IEGO2.seh","example.seh","IEGO2","example","invalid.seh"} : new string[0];
       next=0;return 1;
     case DIR_NEXT:
       if(next>=entries.Length)return 0;
       Encoding.UTF8.GetBytes(entries[next++]+"\0").CopyTo(ram,(int)b);return 1;
     case FILE_TYPE:
-      return archiveTest||read(a).EndsWith("/SaveEditHub/log")||read(a).EndsWith("/modules/neppuu")||read(a).EndsWith("/modules/example")?2u:1u;
+      return archiveTest||read(a).EndsWith("/SaveEditHub/log")||read(a).EndsWith("/modules/IEGO2")||read(a).EndsWith("/modules/example")?2u:1u;
     case VM_STORAGE:{
       if(a>7||c>65536)throw new Exception("storage bounds");
       string slot=((a&4)!=0?"setting-":"slot-")+(a&1)+".bin";
@@ -137,7 +137,7 @@ class Run {
    if(test!=0||fault)throw new Exception("bag/sort "+test);
    tags="";
    execute(12,0,0);
-   if(File.Exists("3ds/SaveEditHub/modules/neppuu/tags.bin")){
+   if(File.Exists("3ds/SaveEditHub/modules/IEGO2/tags.bin")){
      Console.WriteLine("Roster tag offsets "+tags);
      if(tags!="96 128 208 32 ")throw new Exception("MF wind male first year");
    }else if(!screenText.Contains("MF 風 男"))throw new Exception("roster text fallback");
@@ -261,7 +261,7 @@ class Run {
    execute(23,0,0);execute(23,0,0);
    string log=Encoding.UTF8.GetString(((MemoryStream)files[10]).ToArray());
    if(log.Split(new[]{"rc=C8804478 SAVE_OPEN"},StringSplitOptions.None).Length!=3||
-      !log.Contains("neppuu v0.1.1"))throw new Exception("direct error log "+log);
+      !log.Contains("IEGO2 v0.1.1"))throw new Exception("direct error log "+log);
    failOpen=false;
    archiveTest=false;
    screenText="";
@@ -270,7 +270,7 @@ class Run {
  static int Main(){try{Check();return 0;}catch(Exception e){Console.WriteLine("Failure: "+e.Message+" "+screenText);return 1;}}
  static void Check(){
    const string path="3ds/SaveEditHub/modules/";
-   File.Copy(path+"neppuu/neppuu.seh",path+"neppuu.seh");
+   File.Copy(path+"IEGO2/IEGO2.seh",path+"IEGO2.seh");
    File.WriteAllText(path+"invalid.seh","bad header");
    byte[] discovery=File.ReadAllBytes("discovery.bin");
    discovery.CopyTo(ram,4096);
@@ -280,14 +280,14 @@ class Run {
    if(status!=0||fault)throw new Exception("discovery");
    Array.Clear(ram,0,ram.Length);
    Training();
-   RunEditor(path+"neppuu/neppuu.seh","ファイルから開く");
+   RunEditor(path+"IEGO2/IEGO2.seh","ファイルから開く");
    RunEditor(path+"example/example.seh","SEH1 example");
    japanese=false;
-   RunEditor(path+"neppuu/neppuu.seh","Open file");
+   RunEditor(path+"IEGO2/IEGO2.seh","Open file");
    japanese=true;
-   string ini=path+"neppuu/lang/ja.ini";
+   string ini=path+"IEGO2/lang/ja.ini";
    File.WriteAllText(ini,File.ReadAllText(ini).Replace("live_file=ファイルから開く","live_file=差し替え確認"));
-   RunEditor(path+"neppuu/neppuu.seh","差し替え確認");
+   RunEditor(path+"IEGO2/IEGO2.seh","差し替え確認");
  }
  static void RunEditor(string name,string expected){
    Array.Clear(ram,0,ram.Length);
@@ -300,9 +300,9 @@ class Run {
      Console.WriteLine("Event "+ev+" instructions="+instructions+" -> "+result+" "+screenText);
      if(result!=0||fault||(ev==3&&!screenText.Contains(expected)))throw new Exception("failed");
      screenText="";
-     if(ev==0&&name.EndsWith("neppuu.seh")&&expected!="差し替え確認"&&instructions>1000000)
+     if(ev==0&&name.EndsWith("IEGO2.seh")&&expected!="差し替え確認"&&instructions>1000000)
         throw new Exception("translation index was not used");
-     if(ev==3&&japanese&&name.EndsWith("neppuu.seh")){
+     if(ev==3&&japanese&&name.EndsWith("IEGO2.seh")){
        foreach(uint mask in new uint[]{1,1u<<24,1u|(1u<<24)}){
          int i=0;
          foreach(uint key in new uint[]{128,128,16,32,64,64}){

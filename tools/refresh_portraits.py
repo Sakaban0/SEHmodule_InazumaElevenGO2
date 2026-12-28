@@ -27,28 +27,28 @@ with tempfile.TemporaryDirectory(dir=dest) as folder:
                 names[key] = name
             if file:
                 rows[0, int(key, 16)] = images/file
-    cache = dest/"neppuu-names.json"
+    cache = dest/"IEGO2-names.json"
     labels = json.loads(cache.read_text("utf8"))[1] if cache.exists() else {}
     (tmp/"list.tsv").write_text("".join(f"{kind}\t{key}\t{rows[kind,key]}\n"
                                         for kind,key in sorted(rows)), "utf-8-sig")
     subprocess.run([compiler, "/nologo", "/optimize+", "/r:System.Drawing.dll",
                     f"/out:{tmp/'convert.exe'}", root/"tools/Thumbnails.cs"], check=True)
-    subprocess.run([tmp/"convert.exe", tmp/"list.tsv", tmp/"neppuu.shp"], check=True)
-    (tmp/"neppuu-names.json").write_text(json.dumps([names, labels],
+    subprocess.run([tmp/"convert.exe", tmp/"list.tsv", tmp/"IEGO2.shp"], check=True)
+    (tmp/"IEGO2-names.json").write_text(json.dumps([names, labels],
         ensure_ascii=False, indent=1), "utf-8")
     # Merge updated translations without replacing hand-edited JA entries.
     from pack_modules import read_labels
-    dictionary = root/"source/neppuu/lang"
+    dictionary = root/"source/IEGO2/lang"
     ja = dictionary/"ja.ini"
     en = read_labels((dictionary/"en.ini").read_bytes())
-    cache = dest/"neppuu-names.json"
+    cache = dest/"IEGO2-names.json"
     def flattened(file):
         if not file.exists():
             return {}
         return {f"{kind}.{k.upper()}":v for kind,group in
                 zip(("player","item"),json.loads(file.read_text("utf8"))) for k,v in group.items()}
     old = flattened(cache)
-    new = flattened(tmp/"neppuu-names.json")
+    new = flattened(tmp/"IEGO2-names.json")
     lines = ja.read_text("utf-8-sig").splitlines()
     for i,line in enumerate(lines):
         key,_,value = line.partition("=")
@@ -59,6 +59,6 @@ with tempfile.TemporaryDirectory(dir=dest) as folder:
         raise ValueError("Inconsistent name keys")
     (tmp/"ja.ini").write_bytes(updated)
     (tmp/"ja.ini").replace(ja)
-    for name in ["neppuu.shp","neppuu-names.json"]:
+    for name in ["IEGO2.shp","IEGO2-names.json"]:
         (tmp/name).replace(dest/name)
 

@@ -2,7 +2,7 @@
 #include "../sdk/module.h"
 #undef bindEditor
 #define bindEditor(load,unload,open,update,draw)
-#include "../source/neppuu/editor.c"
+#include "../source/IEGO2/editor.c"
 
 __attribute__((section(".entry"))) int dispatch(int event,u32 down,u32 nav){
     switch(event){

@@ -89,7 +89,7 @@ static bool indexedLabels(void){
     size_t size=labelIndex[lang].size;
     byte *raw=malloc(size);
     if(!raw)return false;
-    bool ok=readFile("sdmc:/3ds/SaveEditHub/modules/neppuu/lang",lang?"en.ini":"ja.ini",raw,size)
+    bool ok=readFile("sdmc:/3ds/SaveEditHub/modules/IEGO2/lang",lang?"en.ini":"ja.ini",raw,size)
         &&call(VM_CRC32,raw,size,0)==labelIndex[lang].crc;
     if(ok){
         _Static_assert(LEN(labelIndex[0].refs)==LEN(gameLabels)+LEN(names)+LEN(records)+LEN(itemDB)+LEN(moveDB),"translation count");
@@ -107,7 +107,7 @@ static bool indexedLabels(void){
 }
 static ModuleStatus loadModule(void){
     if(pack)return MODULE_READY;
-    FILE *f=fopen("sdmc:/3ds/SaveEditHub/modules/neppuu/neppuu.shm","rb");
+    FILE *f=fopen("sdmc:/3ds/SaveEditHub/modules/IEGO2/IEGO2.shm","rb");
     if(!f)return errno==ENOENT?MODULE_ABSENT:MODULE_INVALID;
     struct {char magic[8];word version,size,crc;} header;
     size_t size=sizeof(NeppuuModule)-1; // exclude final alignment byte
@@ -123,7 +123,7 @@ static ModuleStatus loadModule(void){
     if(!ok){free(m);return MODULE_INVALID;}
     pack=m;
     // Keep direct INI edits working when the bundled byte offsets no longer match.
-    if(!indexedLabels())loadGameLabels("neppuu",gameLabels,LEN(gameLabels),loadName);
+    if(!indexedLabels())loadGameLabels("IEGO2",gameLabels,LEN(gameLabels),loadName);
     return MODULE_READY;
 }
 static void unlockData(void){

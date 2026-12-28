@@ -13,7 +13,7 @@ static void closePictures(void){
     textureReady=hasPicture=false;
 }
 static void openPictures(void){
-    pictures=fopen("sdmc:/3ds/SaveEditHub/modules/neppuu/neppuu.shp","rb");
+    pictures=fopen("sdmc:/3ds/SaveEditHub/modules/IEGO2/IEGO2.shp","rb");
     if(!pictures)return;
     word tag;
     if(fread(&tag,4,1,pictures)!=1||tag!=0x31504853||

@@ -25,7 +25,7 @@ for line in raw.splitlines():
  jp=dict(Goalkeeper='GK',Midfielder='MF',Defender='DF',Forward='FW',Earth='山',Fire='火',Wind='風',Wood='林',Void='無',Unknown='',Boy='男',Girl='女')
  label=' '.join(jp[x] for x in fields).strip()
  players[key]=(label,pts,values)
-names=re.findall('0x([0-9A-Fa-f]+)u',(base/'source/neppuu/names.h').read_text('utf8'))
+names=re.findall('0x([0-9A-Fa-f]+)u',(base/'source/IEGO2/names.h').read_text('utf8'))
 assert len(names)==len(players)==1578
 # Desktop writer resolves duplicate move names to a common ID.
 import struct,sys
@@ -63,6 +63,6 @@ for addr,code in patches:
  vals=re.findall(r'0x[0-9a-fA-F]+',code)
  out.append('    memcpy(data+%s,(byte[]){%s},%d);\n'%(addr,','.join(vals),len(vals)))
 out.append('}\n')
-(base/'source/neppuu/catalog.inc').write_text(''.join(out),'utf8')
+(base/'source/IEGO2/catalog.inc').write_text(''.join(out),'utf8')
 print(len(records),len(items),len(moves),len(players))
 

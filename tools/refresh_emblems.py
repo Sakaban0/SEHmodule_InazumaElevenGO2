@@ -30,7 +30,7 @@ def decode(data):
 
 
 def main():
-    catalog = (ROOT/"source/neppuu/catalog.inc").read_text("utf8")
+    catalog = (ROOT/"source/IEGO2/catalog.inc").read_text("utf8")
     ids = set(map(int, re.findall(r'\{(\d+)u,"[^"]+",20\}', catalog)))
     config = Archive(ROM/"ie5_a.fa").files["item_config_0.03.cfg.bin.nat"]
     words = [x for x, in struct.iter_unpack("<I", config)]
@@ -58,7 +58,7 @@ def main():
             for j in range(64):
                 a,blue,g,r = struct.unpack_from("4B",pixels,(t*64+j)*4)
                 struct.pack_into("<H",atlas,dst+2*j,(r>>4)<<12|(g>>4)<<8|(blue>>4)<<4|(a>>4))
-    (ROOT/"assets/neppuu-emblems.bin").write_bytes(struct.pack("<218I",*sorted(ids))+atlas)
+    (ROOT/"assets/IEGO2-emblems.bin").write_bytes(struct.pack("<218I",*sorted(ids))+atlas)
 
 
 if __name__=="__main__":

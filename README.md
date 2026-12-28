@@ -1,10 +1,10 @@
 # SEHmodule_InazumaElevenGO2
 
-日本版ネップウ用のSaveEditHubモジュールです。Python 3.9以上とdevkitARMで Build-Modules.bat を実行します。ハブ本体のビルドは不要です。出力は dist/SaveEditHub-Neppuu.zip です。SD直下に展開するか、[配布手順](UPDATE.md)で更新用ファイルを作成してください。
+日本版ネップウ用のSaveEditHubモジュールです。Python 3.9以上とdevkitARMで Build-Modules.bat を実行します。ハブ本体のビルドは不要です。出力は dist/IEGO2.zip です。SD:/3ds/SaveEditHub/modules/ に展開するか、[配布手順](UPDATE.md)で更新用ファイルを作成してください。
 
 - .seh は編集プログラムです。CRC32は破損の検出用で、発行元を保証しません。ゲームのセーブを書き換えられるため、信頼できる配布元のものだけを使用してください。
 
-ビルド時に日英INIの索引を .seh 内に生成します。SD上のINIを直接編集すると次回起動時は通常の読み込みに戻ります。編集後も高速に起動するには、source/neppuu/lang のINIを更新して Build-Modules.bat で作り直してください。
+ビルド時に日英INIの索引を .seh 内に生成します。SD上のINIを直接編集すると次回起動時は通常の読み込みに戻ります。編集後も高速に起動するには、source/IEGO2/lang のINIを更新して Build-Modules.bat で作り直してください。
 
 ## 処理中の表示
 
@@ -25,7 +25,7 @@
 ## ファイルから開く場合
 
 1. 3DSXをHomebrew Launcherから起動できる場所に置くか、ビルドしたCIAを使用します。
-2. SaveEditHub-Neppuu.zip をSDカード直下に展開します。モジュールは /3ds/SaveEditHub/modules/ に配置します。旧 /3ds/SaveHub/ 内の独自の設定や音源は、新しいフォルダへ個別にコピーしてください。既存の backups は残してください。
+2. IEGO2.zip 内の IEGO2 フォルダを SD:/3ds/SaveEditHub/modules/ に置きます。IEGO2/IEGO2.seh が見える状態にしてください。
 3. アプリを起動し、ネップウを選んでバックアップの game.ie を開きます。同じフォルダの head.ie も必要です。
 4. 編集後に「セーブ」を選び、新しいフォルダ名を入力します。ゲーム内で保存・再読み込みができるまで元のバックアップを残してください。
 
@@ -46,7 +46,7 @@
 
 ## モジュール開発
 
-ハブは一覧と起動・終了を管理し、描画、入力、音声、ファイル操作、タイトル操作を共通サービスとして提供します。source/neppuu/ のブラウザ、ゲーム検出、保存・検証、バックアップ、編集画面、所持&ID順、「なし」の先頭固定、補正列、説明文はネップウ側で管理します。
+ハブは一覧と起動・終了を管理し、描画、入力、音声、ファイル操作、タイトル操作を共通サービスとして提供します。source/IEGO2/ のブラウザ、ゲーム検出、保存・検証、バックアップ、編集画面、所持&ID順、「なし」の先頭固定、補正列、説明文はネップウ側で管理します。
 
 tools/module_build.py の compile_editor でCソースをコンパイルし、bundle でタイトルID、日英のタイトル・副題、対象ファイル名を付けて .seh にします。使用例は tests/check_module.py と sdk/example.c を参照してください。ゲーム追加時にハブへの登録は不要です。必要なデータは各モジュール固有の名前で同梱します。タイトル・副題はビルド時にINIから取り込みます。
 
@@ -58,7 +58,7 @@ ZIP作成後、Windowsで python -B tests/check_module.py を実行すると、�
 更新とテンプレート保存
 
 ハブとモジュールは両方とも ABI 3 に更新してください。旧モジュールは起動できません。
-テンプレートは SD:/3ds/SaveEditHub/templates/ にタイトルID別の2ファイルを交互に書き込みます。最新のファイルが壊れている場合は前回の正常な内容を読み込みます。旧 neppuu-番号.tpl は読み込みません。
+テンプレートは SD:/3ds/SaveEditHub/templates/ にタイトルID別の2ファイルを交互に書き込みます。最新のファイルが壊れている場合は前回の正常な内容を読み込みます。旧 IEGO2-番号.tpl は読み込みません。
 
 「設定」から直接編集の自動バックアップを切り替えられます。初期値はONです。OFFでも手動バックアップと復元前の自動バックアップは使用できます。設定は SD:/3ds/SaveEditHub/settings/ に保存します。
 

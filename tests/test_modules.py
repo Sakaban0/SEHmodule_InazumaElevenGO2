@@ -14,7 +14,7 @@ import pack_modules as pack
 
 class Packages(unittest.TestCase):
     def test_move_metadata(self):
-        src=pack.SOURCE/'neppuu'
+        src=pack.SOURCE/'IEGO2'
         rows={int(k,16):tuple(map(int,v.split(','))) for k,v in
               re.findall(r'\{0x([0-9A-F]{8})u,([\d,]+)\}',(src/'move_data.inc').read_text('utf8'))}
         names={int(k,16):v for k,v in re.findall(r'^move\.([0-9A-F]{8})=(.*)$',
@@ -36,41 +36,42 @@ class Packages(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             pack.package(out)
-            self.assertEqual([p.name for p in out.iterdir()],["SaveEditHub-Neppuu.zip"])
-            with zipfile.ZipFile(out/"SaveEditHub-Neppuu.zip") as archive:
-                path="3ds/SaveEditHub/modules/"
-                expected=[path+"neppuu/neppuu.shm"]
+            self.assertEqual([p.name for p in out.iterdir()],["IEGO2.zip"])
+            with zipfile.ZipFile(out/"IEGO2.zip") as archive:
+                path="IEGO2/"
+                expected=[path+"IEGO2.shm"]
                 for lang in ["ja.ini","en.ini"]:
-                    entry=path+"neppuu/lang/"+lang
+                    entry=path+"lang/"+lang
                     expected.append(entry)
-                    self.assertEqual(archive.read(entry),(pack.SOURCE/"neppuu/lang"/lang).read_bytes())
-                expected.append(path+"neppuu/neppuu.seh")
+                    self.assertEqual(archive.read(entry),(pack.SOURCE/"IEGO2/lang"/lang).read_bytes())
+                expected.append(path+"IEGO2.seh")
                 code=archive.read(expected[-1])
                 h=pack.module_build.HEADER.unpack_from(code)
                 self.assertEqual(h[-3].rstrip(b"\0"),b"game.ie")
                 self.assertEqual(h[-2].rstrip(b"\0"),b"0.1.1")
                 self.assertRegex(h[-1].rstrip(b"\0").decode(),r"^\d{4}-\d{2}-\d{2}$")
                 self.assertEqual(h[:5],(b"SEHMOD01",3,len(code)-508,zlib.crc32(code[508:]),0x40000000A1B00))
-                if (pack.ROOT/"assets/neppuu-icons.bin").exists():
-                    expected.append(path+"neppuu/icons.bin")
-                expected.append(path+"neppuu/emblems.bin")
+                if (pack.ROOT/"assets/IEGO2-icons.bin").exists():
+                    expected.append(path+"icons.bin")
+                expected.append(path+"emblems.bin")
                 emblems=archive.read(expected[-1])
                 self.assertEqual(len(emblems),218*4+1024*512*2)
                 ids=struct.unpack_from("<218I",emblems)
-                catalog=(pack.SOURCE/"neppuu/catalog.inc").read_text("utf8")
+                catalog=(pack.SOURCE/"IEGO2/catalog.inc").read_text("utf8")
                 self.assertEqual(list(ids),sorted(int(x) for x in re.findall(r'\{(\d+)u,"[^"]+",20\}',catalog)))
-                if (pack.ROOT/"assets/neppuu-tags.bin").exists():
-                    expected.append(path+"neppuu/tags.bin")
+                if (pack.ROOT/"assets/IEGO2-tags.bin").exists():
+                    expected.append(path+"tags.bin")
                     self.assertEqual(len(archive.read(expected[-1])),32768)
-                if (pack.ROOT/"assets/neppuu.shp").exists():
-                    expected.append(path+"neppuu/neppuu.shp")
+                if (pack.ROOT/"assets/IEGO2.shp").exists():
+                    expected.append(path+"IEGO2.shp")
                 self.assertEqual(archive.namelist(), expected)
+                self.assertTrue(all(f.compress_type==zipfile.ZIP_STORED for f in archive.infolist()))
                 self.assertIsNone(archive.testzip())
 
     def test_item_icons(self):
-        if not (pack.ROOT/"assets/neppuu-icons.bin").exists():
+        if not (pack.ROOT/"assets/IEGO2-icons.bin").exists():
             self.skipTest("Optional icon sheets absent")
-        raw=(pack.ROOT/"assets/neppuu-icons.bin").read_bytes()
+        raw=(pack.ROOT/"assets/IEGO2-icons.bin").read_bytes()
         magic,count=struct.unpack_from("<4sI",raw)
         self.assertEqual(magic,b"SHI1")
         end=8+count*8
@@ -87,7 +88,7 @@ class Packages(unittest.TestCase):
             self.assertTrue(any(any(raw[a:a+384]) for a in range(start,start+3*8192,8192)))
 
     def test_module(self):
-        raw=pack.neppuu()
+        raw=pack.catalog_image()
         tag,v,size,crc=struct.unpack_from("<8sIII",raw)
         body=raw[20:]
         self.assertEqual((tag,v,size,len(body)),(b"SHNEPPUU",1,491751,491751))
@@ -120,7 +121,7 @@ class Packages(unittest.TestCase):
         self.assertEqual(body[pos+791:],(pack.SOURCE/"banner.bin").read_bytes())
 
     def test_pictures(self):
-        path=pack.ROOT/"assets/neppuu.shp"
+        path=pack.ROOT/"assets/IEGO2.shp"
         if not path.exists():
             self.skipTest("No optional portraits installed")
         data=path.read_bytes()
@@ -146,7 +147,7 @@ class Packages(unittest.TestCase):
         self.assertNotIn((0,0xFD68220B),offsets)
 
     def test_training_catalog(self):
-        src=pack.SOURCE/"neppuu"
+        src=pack.SOURCE/"IEGO2"
         db=(src/"effects_db.inc").read_text("utf8")
         items=(src/"catalog.inc").read_text("utf8")
         entries={int(k):int(c) for k,c in re.findall(r'\{(\d+)u,"[^"]+",(\d+)\}',items)}
@@ -162,7 +163,7 @@ class Packages(unittest.TestCase):
         self.assertTrue(all(0<=int(level)<=7 for _,level in levels))
 
     def test_button_labels(self):
-        src=pack.SOURCE/"neppuu"
+        src=pack.SOURCE/"IEGO2"
         editor=(src/"editor.c").read_text("utf8")
         render=(src/"render.inc").read_text("utf8")+(src/"training_ui.inc").read_text("utf8")+(src/"presets.inc").read_text("utf8")
         keys={jp:key for key,jp in re.findall(r'\{"(\w+)","([^"]+)",""\}',(src/"labels.inc").read_text("utf8"))}
@@ -190,7 +191,7 @@ class Packages(unittest.TestCase):
                     self.assertLessEqual(sum(glyphs[c] for c in text),width,text)
 
     def test_language_keys(self):
-        for folder,code in (("neppuu","neppuu/labels.inc"),):
+        for folder,code in (("IEGO2","IEGO2/labels.inc"),):
             source=(pack.SOURCE/code).read_text("utf8")
             expected=set(re.findall(r'\{"(\w+)",',source))
             self.assertTrue(expected)

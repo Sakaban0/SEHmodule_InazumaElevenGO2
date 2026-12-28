@@ -11,7 +11,7 @@ static bool emblemsReady,emblemsTried;
 static void openEmblems(void){
     if(emblemsTried)return;
     emblemsTried=true;
-    FILE *f=fopen("sdmc:/3ds/SaveEditHub/modules/neppuu/emblems.bin","rb");
+    FILE *f=fopen("sdmc:/3ds/SaveEditHub/modules/IEGO2/emblems.bin","rb");
     if(!f)return;
     if(fread(emblemIDs,1,sizeof emblemIDs,f)==sizeof emblemIDs&&C3D_TexInit(&emblems,1024,512,GPU_RGBA4)){
         if(fread(emblems.data,1,1024*512*2,f)==1024*512*2){
@@ -29,7 +29,7 @@ static void closeIcons(void){
     free(iconRefs);iconRefs=NULL;iconCount=0;
 }
 static void openIcons(void){
-    FILE *file=fopen("sdmc:/3ds/SaveEditHub/modules/neppuu/icons.bin","rb");
+    FILE *file=fopen("sdmc:/3ds/SaveEditHub/modules/IEGO2/icons.bin","rb");
     if(!file)return;
     word header[2];
     if(fread(header,sizeof header,1,file)!=1||header[0]!=0x31494853u||

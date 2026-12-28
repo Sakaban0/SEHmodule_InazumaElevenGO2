@@ -30,12 +30,12 @@ static void logProblem(const char *s,unsigned code){
     if(!errorLog){
         if(!ensureDir(SD "3ds/SaveEditHub/log"))return;
         for(int i=0;i<10&&!errorLog;i++){
-            snprintf(line,sizeof line,SD "3ds/SaveEditHub/log/%s_neppuu_%d.log",stamp,i);
+            snprintf(line,sizeof line,SD "3ds/SaveEditHub/log/%s_IEGO2_%d.log",stamp,i);
             errorLog=fopen(line,"wb");
         }
         if(!errorLog)return;
     }
-    snprintf(line,sizeof line,"%s neppuu v0.1.1 title=00040000000A1B00 media=%s sd=%d card=%d backup=%d page=%d rc=%08lX %s\n",
+    snprintf(line,sizeof line,"%s IEGO2 v0.1.1 title=00040000000A1B00 media=%s sd=%d card=%d backup=%d page=%d rc=%08lX %s\n",
         stamp,medium==MEDIATYPE_SD?"SD":"CARD",installed,inserted,autoBackup,V.page,(unsigned long)code,s);
     size_t n=strlen(line);
     // Seeking to the current position also flushes buffered output in newlib.

@@ -31,13 +31,13 @@ def field(value, width):
     return raw
 
 
-def neppuu():
-    src = SOURCE / "neppuu"
+def catalog_image():
+    src = SOURCE / "IEGO2"
     text = (src / "catalog.inc").read_text("utf-8-sig")
     names = rows((src/"names.h").read_text("utf-8-sig"),1578)
     sections = text.split("static ")[1:5]
     records,items,moves,defs = [rows(s,n) for s,n in zip(sections,(73,2906,302,1578))]
-    labels = ROOT/"assets/neppuu-names.json"
+    labels = ROOT/"assets/IEGO2-names.json"
     jp,inventory = json.loads(labels.read_text("utf-8")) if labels.exists() else ({},{})
     names = [(key,jp.get(f"{key:08X}",name)) for key,name in names]
     items = [(key,inventory.get(f"{key:08X}",name),cat) for key,name,cat in items]
@@ -107,7 +107,7 @@ def translation_index(raw, pack):
         if sep and not key.startswith(b"#"):
             refs[key.decode("utf-8-sig")] = ((offset+len(key)+1)<<8) | len(value)
         offset += len(line)
-    keys = re.findall(r'\{"(\w+)",', (SOURCE/"neppuu/labels.inc").read_text("utf8"))
+    keys = re.findall(r'\{"(\w+)",', (SOURCE/"IEGO2/labels.inc").read_text("utf8"))
     pos = 20
     for kind, count, fmt in (("player",1578,"<I72x"),("record",73,"<40xII"),
                              ("item",2906,"<I52x"),("move",302,"<I52x")):
@@ -139,43 +139,43 @@ def package(out, sdk=None):
     titles=[]
     indices=[]
     out.mkdir(parents=True, exist_ok=True)
-    name="SaveEditHub-Neppuu.zip"
-    path="3ds/SaveEditHub/modules/"
-    payloads={path+"neppuu/neppuu.shm":neppuu()}
+    name="IEGO2.zip"
+    path="IEGO2/"
+    payloads={path+"IEGO2.shm":catalog_image()}
     expected=None
     for lang in ("ja.ini","en.ini"):
-        raw=(SOURCE/"neppuu/lang"/lang).read_bytes()
+        raw=(SOURCE/"IEGO2/lang"/lang).read_bytes()
         labels=read_labels(raw)
         titles.append((labels["title"],labels["subtitle"]))
         keys=set(labels)
         if not keys or (expected is not None and keys!=expected):
             raise ValueError(f"Label keys differ: {lang} {sorted(keys^(expected or set()))[:5]}")
         expected=keys
-        payloads[path+"neppuu/lang/"+lang]=raw
-        count,index=translation_index(raw,payloads[path+"neppuu/neppuu.shm"])
+        payloads[path+"lang/"+lang]=raw
+        count,index=translation_index(raw,payloads[path+"IEGO2.shm"])
         indices.append(index)
-    generated = make_index(payloads[path+"neppuu/neppuu.shm"],count,indices)
-    image=module_build.compile_editor("source/neppuu/editor.c",out,sdk,preinclude=generated)
-    payloads[path+"neppuu/neppuu.seh"]=module_build.bundle(image,0x00040000000A1B00,*titles,"game.ie",version="0.1.1")
-    icons=ROOT/"assets/neppuu-icons.bin"
+    generated = make_index(payloads[path+"IEGO2.shm"],count,indices)
+    image=module_build.compile_editor("source/IEGO2/editor.c",out,sdk,preinclude=generated)
+    payloads[path+"IEGO2.seh"]=module_build.bundle(image,0x00040000000A1B00,*titles,"game.ie",version="0.1.1")
+    icons=ROOT/"assets/IEGO2-icons.bin"
     if icons.is_file():
-        payloads[path+"neppuu/icons.bin"]=icons.read_bytes()
-    emblems=(ROOT/"assets/neppuu-emblems.bin").read_bytes()
+        payloads[path+"icons.bin"]=icons.read_bytes()
+    emblems=(ROOT/"assets/IEGO2-emblems.bin").read_bytes()
     if len(emblems)!=218*4+1024*512*2:
         raise ValueError("Invalid emblem texture")
-    payloads[path+"neppuu/emblems.bin"]=emblems
-    tags=ROOT/"assets/neppuu-tags.bin"
+    payloads[path+"emblems.bin"]=emblems
+    tags=ROOT/"assets/IEGO2-tags.bin"
     if tags.is_file():
         raw=tags.read_bytes()
         if len(raw)!=32768:
             raise ValueError("Invalid tag texture")
-        payloads[path+"neppuu/tags.bin"]=raw
-    pictures=ROOT/"assets/neppuu.shp"
+        payloads[path+"tags.bin"]=raw
+    pictures=ROOT/"assets/IEGO2.shp"
     if pictures.is_file():
-        payloads[path+"neppuu/neppuu.shp"]=pictures.read_bytes()
+        payloads[path+"IEGO2.shp"]=pictures.read_bytes()
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         dst=Path(tmp)/name
-        with zipfile.ZipFile(dst,"w",zipfile.ZIP_DEFLATED) as archive:
+        with zipfile.ZipFile(dst,"w",zipfile.ZIP_STORED) as archive:
             for entry,raw in payloads.items():
                 archive.writestr(entry,raw)
         with zipfile.ZipFile(dst) as archive:

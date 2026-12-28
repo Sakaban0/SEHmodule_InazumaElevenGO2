@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 base=Path(__file__).resolve().parents[1]
-src=base/'source/neppuu'
+src=base/'source/IEGO2'
 model=(src/'model.inc').read_text('utf8')
 def function(name):
     return re.search(r'^static \w+ '+name+r'\([^\n]+(?:\n(?!static)[\s\S]*?^})?',model,re.M)[0]

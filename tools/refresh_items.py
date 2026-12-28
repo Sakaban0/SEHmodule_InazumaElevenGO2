@@ -12,11 +12,11 @@ def refresh():
     source = ROOT.parent/"開発/images/items"
     sheets = ["item_icon.png", "item_icon02.png"]
     items = json.loads((source/"items.json").read_text("utf-8-sig"))
-    catalog = (SOURCE/"neppuu/catalog.inc").read_text("utf8").split("static ")[2]
+    catalog = (SOURCE/"IEGO2/catalog.inc").read_text("utf8").split("static ")[2]
     defaults = {f"item.{k:08X}":n for k,n,c in rows(catalog,2906)}
-    cache = assets/"neppuu-names.json"
+    cache = assets/"IEGO2-names.json"
     players, previous = json.loads(cache.read_text("utf8")) if cache.exists() else ({},{})
-    ja = SOURCE/"neppuu/lang/ja.ini"
+    ja = SOURCE/"IEGO2/lang/ja.ini"
     lines = ja.read_text("utf-8-sig").splitlines()
     labels = {}
     icons = {}
@@ -54,7 +54,7 @@ def refresh():
             f.write((tmp/"pixels").read_bytes())
         (tmp/"labels").write_text(json.dumps([players,labels],ensure_ascii=False,indent=1),"utf8")
         (tmp/"ja.ini").write_bytes(updated)
-        (tmp/"icons.bin").replace(assets/"neppuu-icons.bin")
+        (tmp/"icons.bin").replace(assets/"IEGO2-icons.bin")
         (tmp/"labels").replace(cache)
         (tmp/"ja.ini").replace(ja)
     print(f"{len(icons)} items, {len(set(icons.values()))} distinct icons")

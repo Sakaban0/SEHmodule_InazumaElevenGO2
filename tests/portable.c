@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "../source/neppuu/save.h"
+#include "../source/IEGO2/save.h"
 int main(void){
     data[0]=0xfe; data[1]=0xff; data[4]=0xf1; data[5]=0xc4; data[6]=0x46; data[7]=2;
     data[0x1c438]=1;

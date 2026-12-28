@@ -18,8 +18,8 @@ compiler=os.environ.get("CSC",r"C:\Program Files\Microsoft Visual Studio\18\Comm
 with tempfile.TemporaryDirectory(dir=root/"tests") as folder:
     p=Path(folder)
     env=dict(os.environ,TEMP=folder,TMP=folder)
-    with zipfile.ZipFile(root/"dist/SaveEditHub-Neppuu.zip") as z:
-        z.extractall(p)
+    with zipfile.ZipFile(root/"dist/IEGO2.zip") as z:
+        z.extractall(p/"3ds/SaveEditHub/modules")
     image=module_build.compile_editor("sdk/example.c",p)
     example=module_build.bundle(image,0,("テスト","確認"),("Test","Example"),"-")
     folder=p/"3ds/SaveEditHub/modules/example"
@@ -27,8 +27,8 @@ with tempfile.TemporaryDirectory(dir=root/"tests") as folder:
     (folder/"example.seh").write_bytes(example)
     (folder.parent/"example.seh").write_bytes(example)
     import pack_modules
-    module=p/"3ds/SaveEditHub/modules/neppuu"
-    pack=(module/"neppuu.shm").read_bytes()
+    module=p/"3ds/SaveEditHub/modules/IEGO2"
+    pack=(module/"IEGO2.shm").read_bytes()
     indices=[]
     for lang in ("ja","en"):
         count,index=pack_modules.translation_index((module/"lang"/(lang+".ini")).read_bytes(),pack)
