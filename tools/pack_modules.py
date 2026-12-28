@@ -156,7 +156,7 @@ def package(out, sdk=None):
         indices.append(index)
     generated = make_index(payloads[path+"IEGO2.shm"],count,indices)
     image=module_build.compile_editor("source/IEGO2/editor.c",out,sdk,preinclude=generated)
-    payloads[path+"IEGO2.seh"]=module_build.bundle(image,0x00040000000A1B00,*titles,"game.ie",version="0.1.1")
+    payloads[path+"IEGO2.seh"]=module_build.bundle(image,0x00040000000A1B00,*titles,"game.ie",version="0.2.0")
     icons=ROOT/"assets/IEGO2-icons.bin"
     if icons.is_file():
         payloads[path+"icons.bin"]=icons.read_bytes()

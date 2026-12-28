@@ -48,7 +48,7 @@ class Packages(unittest.TestCase):
                 code=archive.read(expected[-1])
                 h=pack.module_build.HEADER.unpack_from(code)
                 self.assertEqual(h[-3].rstrip(b"\0"),b"game.ie")
-                self.assertEqual(h[-2].rstrip(b"\0"),b"0.1.1")
+                self.assertEqual(h[-2].rstrip(b"\0"),b"0.2.0")
                 self.assertRegex(h[-1].rstrip(b"\0").decode(),r"^\d{4}-\d{2}-\d{2}$")
                 self.assertEqual(h[:5],(b"SEHMOD01",3,len(code)-508,zlib.crc32(code[508:]),0x40000000A1B00))
                 if (pack.ROOT/"assets/IEGO2-icons.bin").exists():
