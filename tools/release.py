@@ -21,18 +21,19 @@ def release(src, out, info, download, notes):
         version=header[476:492].split(b'\0')[0].decode()
         if not re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,4}){2}',version): raise ValueError(version)
         target=out/(key+'.zip')
-        if target.resolve()==src.resolve(): raise ValueError("Separate release folder required")
         for f in z.infolist():
             if not f.filename.startswith(prefix) or f.compress_type!=zipfile.ZIP_STORED:
                 raise ValueError(f.filename)
         if z.testzip() is not None: raise ValueError("Corrupt ZIP")
     data=src.read_bytes()
     if len(data)>16*1024**2: raise ValueError("Package exceeds 16 MiB")
-    target.write_bytes(data)
+    if target.resolve()!=src.resolve():
+        target.write_bytes(data)
     manifest=dict(id=key,version=version,updated=header[492:508].split(b'\0')[0].decode(),
                   url=download,size=len(data),crc32=f'{zlib.crc32(data):08x}',notes=notes)
     (out/'module.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),'utf8')
-    (out/'update.url').write_bytes((info+'\n').encode('ascii'))
+    from qr_png import png
+    (out/(key+'.png')).write_bytes(png(info))
     return manifest
 
 if __name__=='__main__':
