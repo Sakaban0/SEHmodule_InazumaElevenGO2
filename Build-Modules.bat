@@ -9,7 +9,7 @@ if errorlevel 1 (
   py -3 -B -X utf8 tools\build_release.py
 )
 set "rc=%errorlevel%"
-if "%rc%"=="0" echo 直下に module.json、dist に ZIP と QR 画像を作成しました。
+if "%rc%"=="0" echo 直下に module.json、dist に ZIPを作成しました。
 popd
 if /i not "%~1"=="--no-pause" pause
 exit /b %rc%

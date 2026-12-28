@@ -1,4 +1,4 @@
-"""Create the three release artifacts locally, with no network access."""
+"""Create the module ZIP and manifest locally, with no network access."""
 import json
 import tempfile
 from pathlib import Path
@@ -14,12 +14,10 @@ def build():
         package(stage)
         manifest = release(stage / "IEGO2.zip", stage, config["info_url"],
                            config["zip_url"], config.get("notes", ""))
-        for name in ("IEGO2.zip", "IEGO2.png"):
-            (stage / name).replace(dist / name)
-            print("dist/" + name)
+        (stage / "IEGO2.zip").replace(dist / "IEGO2.zip")
+        print("dist/IEGO2.zip")
         (stage / "module.json").replace(ROOT / "module.json")
         print("module.json")
-        print("QR ->", config["info_url"])
         print("Version", manifest["version"], "CRC32", manifest["crc32"])
 
 if __name__ == "__main__":

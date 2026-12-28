@@ -32,8 +32,6 @@ def release(src, out, info, download, notes):
     manifest=dict(id=key,version=version,updated=header[492:508].split(b'\0')[0].decode(),
                   url=download,size=len(data),crc32=f'{zlib.crc32(data):08x}',notes=notes)
     (out/'module.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),'utf8')
-    from qr_png import png
-    (out/(key+'.png')).write_bytes(png(info))
     return manifest
 
 if __name__=='__main__':

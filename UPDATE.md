@@ -7,7 +7,7 @@
 1. release.json の info_url に module.json のHTTPS直リンク、zip_url に IEGO2.zip のHTTPS直リンク、notes に更新内容を設定します。notes は180バイト以内の1行で、半角の二重引用符とバックスラッシュは使えません。
 2. 新しい版を出す場合は tools/pack_modules.py の version を上げ、Build-Modules.bat を実行します。
 3. dist/IEGO2.zip を GitHub Releases の最新の通常リリースに添付し、同じビルドで生成されたリポジトリ直下の module.json を main に反映します。ZIP は再圧縮しないでください。QRには閲覧用の blob URL ではなく raw.githubusercontent.com の直リンクを使います。
-4. dist/IEGO2.png は info_url を記録した QR 画像です。利用者に共有してください。ビルド時にアップロードは行いません。
+4. main 直下の IEGO2.png を共有します。ビルド時に画像は生成しません。info_url を変更した場合のみ、QR 画像を別途更新してください。ビルド時にアップロードは行いません。
 5. ハブで X を押して読み取り、URLを確認して A、配布情報を確認して A で導入します。未導入なら新規インストール、旧版なら更新します。QR導入時はハブが modules/IEGO2/ に展開し、確認した配布情報のURLを update.url に保存します。以後は R で手動確認できます。同じ版や古い版は上書きしません。
 
 手動導入では ZIP 内の IEGO2 フォルダを SD:/3ds/SaveEditHub/modules/ に置きます。R での更新確認を使う場合は、info_url の値のみを1行で記入した update.url を IEGO2/ 内に追加してください。旧 ID の neppuu は別モジュールとして残ります。
