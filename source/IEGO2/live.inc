@@ -35,7 +35,7 @@ static void logProblem(const char *s,unsigned code){
         }
         if(!errorLog)return;
     }
-    snprintf(line,sizeof line,"%s IEGO2 v0.2.0 title=00040000000A1B00 media=%s sd=%d card=%d backup=%d page=%d rc=%08lX %s\n",
+    snprintf(line,sizeof line,"%s IEGO2 v0.2.1 title=00040000000A1B00 media=%s sd=%d card=%d backup=%d page=%d rc=%08lX %s\n",
         stamp,medium==MEDIATYPE_SD?"SD":"CARD",installed,inserted,autoBackup,V.page,(unsigned long)code,s);
     size_t n=strlen(line);
     // Seeking to the current position also flushes buffered output in newlib.

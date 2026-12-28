@@ -46,7 +46,7 @@ __attribute__((section(".entry"))) int dispatch(void){
     if(strcmp(library[0].path,MODULE_DIR "/IEGO2/IEGO2.seh"))return 2;
     if(strcmp(library[1].path,MODULE_DIR "/example/example.seh"))return 3;
     int index=0;bool active=false;
-    if(strcmp(library[0].h.release,"0.2.0")||strlen(library[0].h.built)!=10)return 4;
+    if(strcmp(library[0].h.release,"0.2.1")||strlen(library[0].h.built)!=10)return 4;
     manageLibrary(KEY_Y,0,&index,&active);
     if(!confirming||deleteSelected||deleted)return 5;
     manageLibrary(KEY_A,0,&index,&active);

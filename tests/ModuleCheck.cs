@@ -276,7 +276,7 @@ class Run {
    execute(23,0,0);execute(23,0,0);
    string log=Encoding.UTF8.GetString(((MemoryStream)files[10]).ToArray());
    if(log.Split(new[]{"rc=C8804478 SAVE_OPEN"},StringSplitOptions.None).Length!=3||
-      !log.Contains("IEGO2 v0.2.0"))throw new Exception("direct error log "+log);
+      !log.Contains("IEGO2 v0.2.1"))throw new Exception("direct error log "+log);
    failOpen=false;
    if(File.Exists("fixture.game")){
      archive=File.ReadAllBytes("fixture.game");
